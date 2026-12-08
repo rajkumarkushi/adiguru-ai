@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -9,6 +10,8 @@ function Login() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+
+  const { setUser } = useAuth();
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -37,12 +40,12 @@ const response = await fetch(
         throw new Error(data.message);
       }
 
-      localStorage.setItem(
-        "loggedInUser",
-        JSON.stringify(data.user)
-      );
+     // Update global authentication state
+setUser(data.user);
 
-      navigate("/");
+// Navigate to home page
+navigate("/");
+
     } catch (error) {
       setError(error.message);
     } finally {

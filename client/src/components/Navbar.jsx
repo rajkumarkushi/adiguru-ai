@@ -1,17 +1,10 @@
 
-import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
 
 function Navbar() {
-  // Check whether a user is logged in
-  const loggedInUser = JSON.parse(
-    localStorage.getItem("loggedInUser")
-  );
-
-  // Logout function
-  function handleLogout() {
-    localStorage.removeItem("loggedInUser");
-    window.location.reload();
-  }
+  const { user, logout, loading } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <nav className="border-b border-gray-200 bg-white">
@@ -27,38 +20,43 @@ function Navbar() {
 
           <Link
             to="/"
-            className="text-sm font-medium text-gray-700 transition hover:text-blue-600"
+            className="text-sm font-medium text-gray-700 hover:text-blue-600"
           >
             Home
           </Link>
 
           <Link
             to="/courses"
-            className="text-sm font-medium text-gray-700 transition hover:text-blue-600"
+            className="text-sm font-medium text-gray-700 hover:text-blue-600"
           >
             Courses
           </Link>
 
-          {loggedInUser ? (
-            <div className="flex items-center gap-4">
-              <span className="text-sm font-medium text-gray-700">
-                Welcome, {loggedInUser.name}
-              </span>
+          {!loading && (
+            user ? (
+              <div className="flex items-center gap-4">
+                <span className="font-medium text-gray-700">
+                  Welcome, {user.name}
+                </span>
 
-              <button
-                onClick={handleLogout}
-                className="rounded-lg bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600"
+               <button
+  onClick={async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  }}
+  className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600"
+>
+  Logout
+</button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="text-sm font-medium text-blue-600 hover:text-blue-800"
               >
-                Logout
-              </button>
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              className="text-sm font-medium text-blue-600 hover:text-blue-800"
-            >
-              Login
-            </Link>
+                Login
+              </Link>
+            )
           )}
 
         </div>

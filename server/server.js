@@ -16,6 +16,7 @@ const mongoose = require("mongoose");
 const courseRoutes = require("./routes/courseRoutes");
 const lessonRoutes = require("./routes/lessonRoutes");
 const userRoutes = require("./routes/userRoutes");
+const progressRoutes = require("./routes/progressRoutes");
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.use("/api/courses", lessonRoutes);
 
 console.log("USER ROUTES LOADED");
 app.use("/api/users", userRoutes);
+app.use("/api/progress", progressRoutes);
 
 mongoose
   .connect(process.env.MONGO_URI)

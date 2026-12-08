@@ -12,6 +12,7 @@ import ManageLessons from "./components/ManageLessons";
 import LessonPage from "./components/LessonPage";
 import Login from "./components/Login";
 import Register from "./components/Register";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   const [error, setError] = useState("");
@@ -122,7 +123,24 @@ return (
 />
 <Route
   path="/courses/:courseId/lessons/:lessonId"
-  element={<LessonPage />}
+  element={
+    <ProtectedRoute>
+      <LessonPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/courses"
+  element={
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <h1 className="mb-8 text-3xl font-bold text-gray-900">
+        Explore All Courses
+      </h1>
+
+      <CourseList courses={courses} />
+    </main>
+  }
 />
     </Routes>
   </div>
