@@ -36,20 +36,37 @@ const [completed, setCompleted] = useState(false);
     getCourse();
   }, [courseId]);
 
- useEffect(() => {
+ 
+useEffect(() => {
   setSelectedAnswer("");
   setQuizSubmitted(false);
 
-  const savedProgress = localStorage.getItem("completedLessons");
+  async function fetchProgress() {
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/progress/${courseId}`,
+        {
+          credentials: "include",
+        }
+      );
 
-  const progress = savedProgress
-    ? JSON.parse(savedProgress)
-    : {};
+      if (!response.ok) {
+        throw new Error("Failed to fetch progress");
+      }
 
-  const isCompleted =
-    progress[courseId]?.includes(Number(lessonId));
+      const data = await response.json();
 
-  setCompleted(Boolean(isCompleted));
+      const isCompleted =
+        data.completedLessons.includes(Number(lessonId));
+
+      setCompleted(isCompleted);
+    } catch (error) {
+      console.error("Progress fetch error:", error);
+      setCompleted(false);
+    }
+  }
+
+  fetchProgress();
 }, [courseId, lessonId]);
 
   if (loading) {
@@ -165,35 +182,42 @@ const nextLesson = course.lessons[currentLessonIndex + 1];
 )}
 
 <div className="mt-8 rounded-2xl bg-white p-8 shadow-sm">
- <button
-  onClick={() => {
-  const savedProgress = localStorage.getItem("completedLessons");
+ 
+<button
+  onClick={async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/progress/${courseId}/complete`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            lessonId: Number(lessonId),
+          }),
+        }
+      );
 
-  const progress = savedProgress
-    ? JSON.parse(savedProgress)
-    : {};
+      const data = await response.json();
 
-  const courseProgress = progress[courseId] || [];
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to save progress");
+      }
 
-  if (!courseProgress.includes(Number(lessonId))) {
-    progress[courseId] = [
-      ...courseProgress,
-      Number(lessonId),
-    ];
-
-    localStorage.setItem(
-      "completedLessons",
-      JSON.stringify(progress)
-    );
-  }
-
-  setCompleted(true);
-}}
+      setCompleted(true);
+    } catch (error) {
+      console.error("Progress update error:", error);
+      alert(error.message);
+    }
+  }}
   disabled={completed}
-    className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:bg-green-300"
-  >
-    {completed ? "Lesson Completed ✓" : "Mark as Complete"}
-  </button>
+  className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:bg-green-300"
+>
+  {completed ? "Lesson Completed ✓" : "Mark as Complete"}
+</button>
+
 </div>
 
        <div className="mt-8 flex items-center justify-between">
